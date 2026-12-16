@@ -41,23 +41,28 @@ func main() {
 	go func() {
 		log.Printf("Server listening on %s", server.Addr)
 		err := server.ListenAndServe()
+
 		if err != nil && !errors.Is(err, http.ErrServerClosed) {
 			serverErr <- err
 		}
 	}()
 
 	select {
+
 	case sig := <-quit:
 		log.Printf("Shutdown signal received: %v", sig)
 		ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
+
 		signal.Stop(quit)
 		shutdownErr := server.Shutdown(ctx)
+
 		if shutdownErr == nil {
 			log.Println("Server has been closed")
 		} else {
 			log.Printf("Server has been closed, ShutdownError: %v", shutdownErr)
 		}
+
 	case err := <-serverErr:
 		log.Fatalf("Server error: %v", err)
 	}
